@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, animate, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import AOS from 'aos'
 import {
   ArrowDown,
@@ -141,16 +141,64 @@ const reveal = {
 
 function SectionHeading({ eyebrow, title, copy, light = false }) {
   return (
-    <div className={`section-heading ${light ? 'section-heading-light' : ''}`} data-aos="fade-up">
+    <motion.div
+      className={`section-heading ${light ? 'section-heading-light' : ''}`}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.35 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
       <span className="eyebrow">{eyebrow}</span>
       <h2>{title}</h2>
       {copy && <p>{copy}</p>}
-    </div>
+    </motion.div>
+  )
+}
+
+function StatCounter({ value, label, suffix = '' }) {
+  const shouldReduceMotion = useReducedMotion()
+  const count = useMotionValue(shouldReduceMotion ? value : 0)
+  const [displayValue, setDisplayValue] = useState(
+    String(shouldReduceMotion ? value : 0).padStart(value < 10 ? 2 : 1, '0'),
+  )
+
+  useMotionValueEvent(count, 'change', (current) => {
+    setDisplayValue(String(Math.round(current)).padStart(value < 10 ? 2 : 1, '0'))
+  })
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.7 }}
+      transition={{ duration: 0.45 }}
+    >
+      <motion.span
+        className="stat-count"
+        aria-label={`${value}${suffix}`}
+        onViewportEnter={() => {
+          if (shouldReduceMotion) {
+            count.set(value)
+          } else {
+            animate(count, value, { duration: 1.1, ease: 'easeOut' })
+          }
+        }}
+      >
+        {displayValue}<span>{suffix}</span>
+      </motion.span>
+      <small>{label}</small>
+    </motion.div>
   )
 }
 
 function App() {
   const [year] = useState(() => new Date().getFullYear())
+  const { scrollYProgress } = useScroll()
+  const scrollProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  })
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('portfolio-theme') || 'light'
@@ -186,8 +234,9 @@ function App() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <header className="site-header">
+        <motion.div className="scroll-progress" style={{ scaleX: scrollProgress }} />
         <nav className="nav-shell mx-auto flex w-full max-w-6xl items-center justify-between" aria-label="Main navigation">
           <a className="wordmark" href="#home" aria-label="Sagar Kumar Behera, home">
             Sagar<span>.</span>
@@ -264,6 +313,10 @@ function App() {
               aria-label="Abstract illustration representing creative development"
               role="img"
             >
+              <span className="art-particle particle-one" />
+              <span className="art-particle particle-two" />
+              <span className="art-particle particle-three" />
+              <span className="art-particle particle-four" />
               <div className="art-orbit orbit-one" />
               <div className="art-orbit orbit-two" />
               <motion.div
@@ -310,29 +363,53 @@ function App() {
 
         <section className="about-section section-pad" id="about">
           <div className="about-grid mx-auto grid w-full max-w-6xl">
-            <div className="about-stamp" data-aos="fade-up">
-              <div className="stamp-circle">
+            <div className="about-stamp">
+              <motion.div
+                className="stamp-circle"
+                initial={{ opacity: 0, scale: 0.82, rotate: -12 }}
+                whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                viewport={{ once: true, amount: 0.55 }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <Code2 size={32} strokeWidth={1.4} />
                 <span>CREATIVE BY NATURE · DEVELOPER BY CHOICE · </span>
-              </div>
-              <div className="stamp-note">A little bit<br />of everything.</div>
+              </motion.div>
+              <motion.div
+                className="stamp-note"
+                initial={{ opacity: 0, y: 14, rotate: 0 }}
+                whileInView={{ opacity: 1, y: 0, rotate: 5 }}
+                viewport={{ once: true, amount: 0.55 }}
+                transition={{ delay: 0.22, duration: 0.55 }}
+              >
+                A little bit<br />of everything.
+              </motion.div>
             </div>
             <div className="about-copy">
               <SectionHeading eyebrow="A bit about me" title={<>Developer by trade.<br /><span>Curious by default.</span></>} />
-              <p data-aos="fade-up" data-aos-delay="90">
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ delay: 0.08, duration: 0.55 }}
+              >
                 I&apos;m a fullstack developer who cares just as much about how a product feels as
                 how it works. I partner with thoughtful teams to make the internet a little more
                 useful, a little more human, and a lot more delightful.
-              </p>
-              <p data-aos="fade-up" data-aos-delay="140">
+              </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ delay: 0.16, duration: 0.55 }}
+              >
                 Over the last six years, I&apos;ve helped early-stage startups and established
                 brands bring ambitious ideas to life — from the first sketch to the final, tiny
                 interaction.
-              </p>
-              <div className="about-stats" data-aos="fade-up" data-aos-delay="190">
-                <div><strong>05<span>+</span></strong><small>Years building</small></div>
-                <div><strong>24</strong><small>Projects shipped</small></div>
-                <div><strong>12</strong><small>Happy teams</small></div>
+              </motion.p>
+              <div className="about-stats">
+                <StatCounter value={5} suffix="+" label="Years building" />
+                <StatCounter value={24} label="Projects shipped" />
+                <StatCounter value={12} label="Happy teams" />
               </div>
             </div>
           </div>
@@ -345,15 +422,23 @@ function App() {
               title={<>Good tools. <span>Better ideas.</span></>}
               copy="A flexible set of tools for turning thoughtful design into fast, accessible experiences."
             />
-            <div className="skills-grid">
-              {skills.map((skill, index) => {
+            <motion.div
+              className="skills-grid"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              variants={{ visible: { transition: { staggerChildren: 0.055 } } }}
+            >
+              {skills.map((skill) => {
                 const Icon = skill.icon
                 return (
                   <motion.div
                     className="skill-card"
                     key={skill.name}
-                    data-aos="fade-up"
-                    data-aos-delay={(index % 5) * 55}
+                    variants={{
+                      hidden: { opacity: 0, y: 16 },
+                      visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+                    }}
                     whileHover={{ y: -5, transition: { duration: 0.2 } }}
                   >
                     <Icon className="skill-icon" style={{ color: skill.color }} />
@@ -362,21 +447,29 @@ function App() {
                   </motion.div>
                 )
               })}
-            </div>
+            </motion.div>
             <div className="ai-tools-block">
               <div className="ai-tools-heading" data-aos="fade-up">
                 <h3>AI &amp; agentic workflows</h3>
                 <p>Tools and protocols that help me build, explore, and connect AI-powered workflows.</p>
               </div>
-              <div className="skills-grid">
-                {aiTools.map((tool, index) => {
+              <motion.div
+                className="skills-grid"
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                variants={{ visible: { transition: { staggerChildren: 0.055 } } }}
+              >
+                {aiTools.map((tool) => {
                   const Icon = tool.icon
                   return (
                     <motion.div
                       className="skill-card"
                       key={tool.name}
-                      data-aos="fade-up"
-                      data-aos-delay={(index % 5) * 55}
+                      variants={{
+                        hidden: { opacity: 0, y: 16 },
+                        visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+                      }}
                       whileHover={{ y: -5, transition: { duration: 0.2 } }}
                     >
                       <Icon className="skill-icon" style={{ color: tool.color }} />
@@ -385,7 +478,7 @@ function App() {
                     </motion.div>
                   )
                 })}
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -451,7 +544,8 @@ function App() {
               ))}
             </div>
             <motion.div className="projects-grid" layout>
-              {visibleProjects.map((project) => (
+              <AnimatePresence mode="popLayout">
+                {visibleProjects.map((project) => (
                 <motion.article
                   className="project-card"
                   key={project.name}
@@ -459,7 +553,8 @@ function App() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.35 }}
+                transition={{ duration: 0.35 }}
+                whileHover={{ y: -8, transition: { duration: 0.24 } }}
                 >
                   <a className={`project-visual ${project.tone}`} href={project.href} target="_blank" rel="noreferrer" aria-label={`View ${project.name} project`}>
                     <span className="project-number">{project.number} / {project.type}</span>
@@ -478,7 +573,8 @@ function App() {
                     </div>
                   </div>
                 </motion.article>
-              ))}
+                ))}
+              </AnimatePresence>
             </motion.div>
             <div className="work-outro" data-aos="fade-up">
               <span>There&apos;s more where that came from.</span>
@@ -491,22 +587,64 @@ function App() {
 
         <section className="contact-section section-pad" id="contact">
           <div className="contact-grid mx-auto grid w-full max-w-6xl">
-            <div className="contact-copy">
+            <motion.div
+              className="contact-copy"
+              initial={{ opacity: 0, x: -18 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
               <SectionHeading
                 eyebrow="Have a good one?"
                 title={<>Let&apos;s make<br /><span>it happen.</span></>}
                 copy="Have a project, a question, or just want to say hi? My inbox is always open."
               />
-              <a className="contact-email" href="mailto:sagarskbehera1996@gmail.com">
+              <motion.a
+                className="contact-email"
+                href="mailto:sagarskbehera1996@gmail.com"
+                whileHover={{ x: 4 }}
+                transition={{ duration: 0.18 }}
+              >
                 <span className="contact-icon"><Mail size={18} /></span>
                 sagarskbehera1996@gmail.com <ArrowUpRight size={17} />
-              </a>
-              <div className="contact-socials">
-                <a href="https://github.com/sagarmintu" target="_blank" rel="noreferrer" aria-label="GitHub"><SiGithub size={18} /></a>
-                <a href="https://www.linkedin.com/in/sagar-kumar-behera-b19a88146/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedinIn size={17} /></a>
-              </div>
-            </div>
-            <form className="contact-form" onSubmit={handleSubmit} data-aos="fade-up">
+              </motion.a>
+              <motion.div
+                className="contact-socials"
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.5 }}
+                variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+              >
+                <motion.a
+                  href="https://github.com/sagarmintu"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
+                  whileHover={{ y: -3 }}
+                >
+                  <SiGithub size={18} />
+                </motion.a>
+                <motion.a
+                  href="https://www.linkedin.com/in/sagar-kumar-behera-b19a88146/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
+                  whileHover={{ y: -3 }}
+                >
+                  <FaLinkedinIn size={17} />
+                </motion.a>
+              </motion.div>
+            </motion.div>
+            <motion.form
+              className="contact-form"
+              onSubmit={handleSubmit}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="form-heading">
                 <h3>Send a little note</h3>
                 <span>Usually replies within 2 days</span>
@@ -520,12 +658,21 @@ function App() {
               <button className="button button-primary form-submit" type="submit">
                 Send your message <Send size={15} />
               </button>
-              {formSent && (
-                <p className="form-feedback" role="status">
-                  Thanks for reaching out! This demo form isn&apos;t connected to an inbox yet — please use the email link instead.
-                </p>
-              )}
-            </form>
+              <AnimatePresence>
+                {formSent && (
+                  <motion.p
+                    className="form-feedback"
+                    role="status"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    Thanks for reaching out! This demo form isn&apos;t connected to an inbox yet — please use the email link instead.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </motion.form>
           </div>
         </section>
       </main>
@@ -540,7 +687,7 @@ function App() {
           </div>
         </div>
       </footer>
-    </>
+    </MotionConfig>
   )
 }
 
