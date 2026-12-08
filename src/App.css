@@ -2400,7 +2400,11 @@ body {
 
 @media (min-width: 1500px) {
   .hero-grid,
-  .section-pad,
+  .about-grid,
+  .skills-section > .mx-auto,
+  .cert-section > .mx-auto,
+  .work-section > .mx-auto,
+  .contact-grid,
   .nav-shell,
   .footer-inner {
     max-width: 1280px;
