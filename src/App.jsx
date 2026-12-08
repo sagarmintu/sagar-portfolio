@@ -201,9 +201,9 @@ function App() {
   })
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('portfolio-theme') || 'light'
+      return localStorage.getItem('portfolio-theme') || 'dark'
     } catch {
-      return 'light'
+      return 'dark'
     }
   })
   const [menuOpen, setMenuOpen] = useState(false)
@@ -321,8 +321,8 @@ function App() {
               <div className="art-orbit orbit-two" />
               <motion.div
                 className="art-sun"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 50, repeat: Infinity, ease: 'linear' }}
+                animate={{ y: [0, -9, 0], rotateY: [0, 8, 0] }}
+                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
               >
                 <span className="sun-core" />
                 <span className="sun-ray ray-one" />
